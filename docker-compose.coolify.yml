@@ -25,6 +25,7 @@ services:
       AUDIT_IP: ${AUDIT_IP:-net}
       DEFAULT_LANG: ${DEFAULT_LANG:-en}
       COACH_DISABLED: ${COACH_DISABLED:-}
+      MCP: ${MCP:-on}
     volumes:
       - opengym-data:/data
       - opengym-coach-auth:/coach-auth
@@ -67,6 +68,24 @@ services:
       timeout: 5s
       retries: 5
       start_period: 10s
+
+
+  # MCP over HTTPS at https://<host>/mcp (docs/MCP_REMOTE.md). No data mount: it talks to the
+  # api with each request's own token. nginx in web proxies /mcp here.
+  mcp:
+    build:
+      context: .
+      dockerfile: mcp/Dockerfile
+    image: opengym-mcp-local
+    restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_started
+    environment:
+      MCP_PORT: 3100
+      OPENGYM_API_URL: http://api:3000
+      ORIGIN: ${ORIGIN}
+      BASE_PATH: ${BASE_PATH:-}
 
 
 volumes:
